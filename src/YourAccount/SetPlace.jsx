@@ -2,7 +2,7 @@
 /* eslint-disable no-unused-vars */
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { Card, Typography, Pagination, Button, message } from 'antd';
+import { Card, Typography, Pagination, Button, Modal, message } from 'antd';
 import SidebarMenu from './SidebarMenu';
 import Header from '../header1/Header';
 import Footer from '../footer/Footer';
@@ -213,20 +213,39 @@ const SetPlace = ({ setSelectedSection }) => {
         body: JSON.stringify({ orderID }),
       });
 
+      const data = await response.json();
       if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
+        throw new Error(data.message);
       }
 
       setTodayOrders((prevOrders) =>
         prevOrders.map((order) =>
-          order._id === orderID ? { ...order, status: 'canceled' } : order
+          order._id === orderID ? { ...order, refund: data.refund, refundOffer: null } : order
         )
       );
-      message.success('Hoàn tiền thành công');
+      message.success('Đã gửi yêu cầu hoàn tiền. Quản trị viên sẽ duyệt.');
     } catch (error) {
       console.error('Error refunding order:', error.message);
-      message.error('Không thể hoàn tiền');
+      message.error(error.message || 'Không thể gửi yêu cầu hoàn tiền');
     }
+  };
+
+  const confirmRefund = (order) => {
+    const { percent, amount } = order.refundOffer;
+    Modal.confirm({
+      title: `Yêu cầu hoàn ${percent}% (${amount.toLocaleString('vi-VN')} VND)?`,
+      content: 'Trước ngày đi từ 7 ngày hoàn 100%, từ 3 đến 6 ngày hoàn 50%, dưới 3 ngày không hoàn. Đơn sẽ bị hủy sau khi được duyệt.',
+      okText: 'Gửi yêu cầu',
+      cancelText: 'Đóng',
+      onOk: () => refundOrder(order._id),
+    });
+  };
+
+  const refundStatusText = {
+    requested: 'Đang chờ duyệt hoàn tiền',
+    processing: 'Đang hoàn tiền',
+    refunded: 'Đã hoàn tiền',
+    rejected: 'Yêu cầu hoàn tiền bị từ chối',
   };
 
   const handlePageChange = (page) => {
@@ -246,17 +265,7 @@ const SetPlace = ({ setSelectedSection }) => {
   };
 
   const canCancelTour = (status) => {
-    return status !== 'canceled' && status !== 'paid';
-  };
-
-  const canRefundTour = (status, bookingDate) => {
-    if (status !== 'paid') return false;
-    const today = new Date();
-    const dateVal = Array.isArray(bookingDate) ? bookingDate[0] : bookingDate;
-    const booking = new Date(dateVal);
-    if (isNaN(booking.getTime())) return false;
-    const diffDays = Math.ceil((booking - today) / (1000 * 60 * 60 * 24));
-    return diffDays >= 2;
+    return status === 'pending';
   };
 
   const formatBookingDate = (dateVal, createdAt) => {
@@ -314,6 +323,12 @@ const SetPlace = ({ setSelectedSection }) => {
                           Trạng thái: {order.status === 'canceled' ? 'Đã hủy' : order.status === 'paid' ? 'Đã thanh toán' : order.status === 'pending' ? 'Đang chờ xử lý' : order.status}
                         </Text>
 
+                        {order.refund?.status && (
+                          <Text className="block mt-2 text-gray-600">
+                            {refundStatusText[order.refund.status]}: {(order.refund.amount || 0).toLocaleString('vi-VN')} VND
+                          </Text>
+                        )}
+
                         <div className="flex flex-wrap items-center gap-2 mt-4">
                           <Button
                             type="primary"
@@ -347,13 +362,13 @@ const SetPlace = ({ setSelectedSection }) => {
                             </Button>
                           )}
 
-                          {canRefundTour(order.status, order.bookingDate) && (
+                          {order.refundOffer && (
                             <Button
                               type="default"
                               size="middle"
-                              onClick={() => refundOrder(order._id)}
+                              onClick={() => confirmRefund(order)}
                             >
-                              Hoàn Tiền
+                              Yêu Cầu Hoàn Tiền
                             </Button>
                           )}
                         </div>

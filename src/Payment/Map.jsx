@@ -1,4 +1,3 @@
-import React from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faLocationDot, faVanShuttle, faClock } from '@fortawesome/free-solid-svg-icons';
 

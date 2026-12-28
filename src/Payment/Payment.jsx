@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useNavigate, useParams, Link } from 'react-router-dom';
 import { message } from 'antd';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -33,7 +33,6 @@ function Payment() {
   const { id } = useParams();
   const navigate = useNavigate();
 
-  const [selectedPaymentMethod, setSelectedPaymentMethod] = useState('paypal');
   const [timeRemaining, setTimeRemaining] = useState(600);
   const [loading, setLoading] = useState(false);
   const [tour, setTour] = useState(null);
@@ -392,7 +391,6 @@ function Payment() {
 
     // Theo API contract: Giữ body đặt tour hiện tại và thêm code nếu khách đã áp dụng mã. Không gửi totalValue.
     const orderData = {
-      signature: user?.signature || null,
       userId: user?._id || user?.userId || null,
       tour: id || bookingData.tourId,
       adultCount: bookingData.adultCount || 1,
@@ -594,7 +592,6 @@ function Payment() {
 
                 {/* PayPal Payment Option Card */}
                 <div
-                  onClick={() => setSelectedPaymentMethod('paypal')}
                   className="relative p-5 sm:p-6 rounded-2xl border-2 border-[#4CA771] bg-emerald-50/20 shadow-sm cursor-pointer transition-all duration-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                 >
                   <div className="flex items-center gap-4">

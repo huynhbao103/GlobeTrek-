@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import Skeleton from 'react-loading-skeleton';
 import 'react-loading-skeleton/dist/skeleton.css';
@@ -8,13 +8,11 @@ import {
   faClock,
   faHeart,
   faShareNodes,
-  faStar,
   faImages,
   faXmark,
   faChevronLeft,
   faChevronRight,
   faHouse,
-  faCompass,
   faPlay,
 } from '@fortawesome/free-solid-svg-icons';
 import { message } from "antd";

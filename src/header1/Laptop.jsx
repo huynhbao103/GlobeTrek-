@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import Traveloka from '../assets/Logo1.png';
+import Logo from '../assets/Logo1.png';
 import Laugues from './Laugues';
 import Suppor from './Suppor';
 import Login from './Login';
@@ -35,7 +35,7 @@ function Laptop() {
             {/* Logo */}
             <div className="flex items-center">
               <a href='/'>
-                <img src={Traveloka} alt="Traveloka" className='h-28 w-40 py-2 px-2' />
+                <img src={Logo} alt="GlobeTrek" className='h-28 w-40 py-2 px-2' />
               </a>
             </div>
 

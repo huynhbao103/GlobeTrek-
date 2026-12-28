@@ -12,7 +12,7 @@ const Transaction = () => {
   const [groupedOrders, setGroupedOrders] = useState({});
   const [filteredOrders, setFilteredOrders] = useState([]);
   const [currentPage, setCurrentPage] = useState(1);
-  const [itemsPerPage, setItemsPerPage] = useState(5);
+  const [itemsPerPage] = useState(5);
   const [dateFilter, setDateFilter] = useState('');
   const [selectedOrderId, setSelectedOrderId] = useState(null);
   const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);

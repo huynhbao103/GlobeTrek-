@@ -1,11 +1,9 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import PropTypes from 'prop-types';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
    faTicket,
-   faTag,
    faXmark,
-   faCheck,
    faSpinner,
    faGift,
    faLock,

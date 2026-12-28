@@ -188,46 +188,42 @@ const setupFetchInterceptor = () => {
       return Promise.reject(new Error('Token expired'));
     }
 
-    try {
-      const response = await originalFetch(...args);
+    const response = await originalFetch(...args);
 
-      if (currentToken && !isAuthEndpoint(url)) {
-        // Kiểm tra nếu bị redirect sang trang login
-        if (response.redirected && response.url.includes('/api/auth/login')) {
+    if (currentToken && !isAuthEndpoint(url)) {
+      // Kiểm tra nếu bị redirect sang trang login
+      if (response.redirected && response.url.includes('/api/auth/login')) {
+        handleAuthExpired();
+        return response;
+      }
+
+      // Bắt lỗi 401 Unauthorized
+      if (response.status === 401) {
+        try {
+          const clone = response.clone();
+          const data = await clone.json().catch(() => ({}));
+          handleAuthExpired(data?.message);
+        } catch {
           handleAuthExpired();
-          return response;
-        }
-
-        // Bắt lỗi 401 Unauthorized
-        if (response.status === 401) {
-          try {
-            const clone = response.clone();
-            const data = await clone.json().catch(() => ({}));
-            handleAuthExpired(data?.message);
-          } catch {
-            handleAuthExpired();
-          }
-        }
-
-        // Bắt lỗi 403 Token invalid / expired
-        if (response.status === 403) {
-          try {
-            const clone = response.clone();
-            const data = await clone.json().catch(() => ({}));
-            const msg = (data?.message || '').toLowerCase();
-            if (msg.includes('token') || msg.includes('expired') || msg.includes('invalid')) {
-              handleAuthExpired(data?.message);
-            }
-          } catch {
-            // Không làm gì nếu không parse được
-          }
         }
       }
 
-      return response;
-    } catch (err) {
-      throw err;
+      // Bắt lỗi 403 Token invalid / expired
+      if (response.status === 403) {
+        try {
+          const clone = response.clone();
+          const data = await clone.json().catch(() => ({}));
+          const msg = (data?.message || '').toLowerCase();
+          if (msg.includes('token') || msg.includes('expired') || msg.includes('invalid')) {
+            handleAuthExpired(data?.message);
+          }
+        } catch {
+          // Không làm gì nếu không parse được
+        }
+      }
     }
+
+    return response;
   };
 };
 

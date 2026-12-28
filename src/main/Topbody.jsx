@@ -1,5 +1,5 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useState, useEffect, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 import Skeleton from 'react-loading-skeleton';
 import 'react-loading-skeleton/dist/skeleton.css';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -8,12 +8,11 @@ import {
   faLocationDot,
   faClock,
   faCompass,
-  faArrowRight,
   faChevronDown,
   faCheck,
 } from '@fortawesome/free-solid-svg-icons';
 import imgtopbody from '../assets/imgtopbody.jpg';
-import { fetchTours, fetchTourTypes, fetchDestinations, searchTours } from '../API/apiService';
+import { fetchTourTypes, searchTours } from '../API/apiService';
 
 const durationOptions = [
   { value: 'all', label: 'Tất cả thời lượng' },
@@ -118,8 +117,6 @@ function Topbody() {
   const [selectedType, setSelectedType] = useState('all');
   const [selectedDuration, setSelectedDuration] = useState('all');
   const [tourTypes, setTourTypes] = useState([]);
-  const [tours, setTours] = useState([]);
-  const [popularDestinations, setPopularDestinations] = useState([]);
   const [filteredSuggestions, setFilteredSuggestions] = useState([]);
 
   const navigate = useNavigate();
@@ -127,14 +124,8 @@ function Topbody() {
   useEffect(() => {
     const loadHeroData = async () => {
       try {
-        const [toursData, typesData, destinationsData] = await Promise.all([
-          fetchTours().catch(() => []),
-          fetchTourTypes().catch(() => []),
-          fetchDestinations({ isPopular: true }).catch(() => []),
-        ]);
-        setTours(toursData || []);
+        const typesData = await fetchTourTypes().catch(() => []);
         setTourTypes(typesData || []);
-        setPopularDestinations(destinationsData || []);
       } catch (error) {
         console.error('Lỗi khi tải dữ liệu Tour & Điểm đến:', error);
       } finally {

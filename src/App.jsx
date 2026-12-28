@@ -13,8 +13,6 @@ import Payment from './Payment/Payment.jsx';
 import Settings from './YourAccount/Settings.jsx';
 import SetPlace from './YourAccount/SetPlace.jsx';
 import Transaction from './YourAccount/Transaction.jsx';
-import SavedPassengers from './YourAccount/savedPassengers.jsx';
-import Refunds from './YourAccount/Refunds.jsx';
 import Savelist from './header1/Savelist.jsx';
 import LoadingLogin from './LoadingLogin';
 import ForgotPassword from './header1/Password/ForgotPassword.jsx';
@@ -57,8 +55,6 @@ function App() {
           <Route path="/settings" element={<Settings />} />
           <Route path="/setplace" element={<SetPlace />} />
           <Route path="/order-detail/:orderId" element={<TicketDetailPage />} />
-          <Route path="/SavedPassengers" element={<SavedPassengers />} />
-          <Route path="/Refunds" element={<Refunds />} />
           <Route path="/Transaction" element={<Transaction />} />
           <Route path="/Savelist" element={<Savelist />} />
         </Routes>

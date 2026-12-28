@@ -1,4 +1,5 @@
 import  { useState } from 'react';
+import { Empty } from 'antd';
 import SidebarMenu from './SidebarMenu';
 import Footer from '../footer/Footer';
 import Header from '../header1/Header';
@@ -9,11 +10,7 @@ const Refunds = () => {
   const renderContent = () => {
     return (
       <div className='flex flex-col justify-center items-center'>
-        <img
-          src="https://ik.imagekit.io/tvlk/image/imageResource/2024/06/04/1717498754170-a62f2c4d4cf6d68f6a0a7932fdb3d6f5.svg?tr=h-190,q-75,w-260"
-          alt="Sloth"
-          className="max-w-full h-auto"
-        />
+        <Empty description={false} />
         <p className="text-lg font-bold">Bạn không có bất kỳ yêu cầu hoàn tiền nào</p>
       </div>
     );

@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import Skeleton from 'react-loading-skeleton';
 import 'react-loading-skeleton/dist/skeleton.css';
@@ -10,7 +10,6 @@ import {
   faReceipt,
   faCalendarCheck,
   faLocationDot,
-  faClock,
   faShieldHalved,
   faHeadset,
   faCreditCard,

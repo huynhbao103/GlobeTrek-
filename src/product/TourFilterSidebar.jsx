@@ -1,4 +1,3 @@
-import React from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faSearch,
@@ -42,7 +41,6 @@ const TourFilterSidebar = ({
   selectedDuration,
   setSelectedDuration,
   onResetFilters,
-  totalResults = 0,
 }) => {
   const hasActiveFilters =
     searchKeyword.trim() !== '' ||

@@ -1,4 +1,3 @@
-import React from 'react';
 import Header from '../header1/Header.jsx';
 import TourBooking from './TourBooking.jsx';
 import Footer from '../footer/Footer.jsx';

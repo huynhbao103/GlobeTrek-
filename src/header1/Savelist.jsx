@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import Header from './Header';
 import Footer from '../footer/Footer';
@@ -231,7 +231,7 @@ const SavedList = () => {
                 Không tìm thấy tour phù hợp
               </h3>
               <p className="text-xs text-slate-500 mb-4">
-                Không có tour nào trong danh sách đã lưu khớp với từ khóa "{searchTerm}".
+                Không có tour nào trong danh sách đã lưu khớp với từ khóa &quot;{searchTerm}&quot;.
               </p>
               <button
                 type="button"

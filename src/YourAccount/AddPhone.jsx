@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import Modal from "react-modal";
 import { message } from "antd";
 import { useDispatch, useSelector } from "react-redux";

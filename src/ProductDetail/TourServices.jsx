@@ -1,4 +1,3 @@
-import React from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faCheck,
@@ -12,7 +11,7 @@ import {
   faPassport,
 } from '@fortawesome/free-solid-svg-icons';
 
-const TourServices = ({ tour }) => {
+const TourServices = () => {
   return (
     <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-6 sm:p-8 mb-8">
       <h2 className="text-xl sm:text-2xl font-bold text-slate-900 mb-6 flex items-center gap-2.5">

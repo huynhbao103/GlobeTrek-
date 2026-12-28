@@ -1,4 +1,3 @@
-import React from 'react';
 import TourItem from './TourItem';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faSearch, faRotateRight } from '@fortawesome/free-solid-svg-icons';

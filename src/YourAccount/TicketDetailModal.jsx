@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Modal, Spin, Tag, message } from 'antd';
 import { fetchOrderDetail } from '../API/apiService';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -10,7 +10,6 @@ import {
   faPhone,
   faEnvelope,
   faUsers,
-  faCreditCard,
   faClock,
   faPrint,
   faTimes,

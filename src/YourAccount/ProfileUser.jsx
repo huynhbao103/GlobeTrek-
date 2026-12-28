@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import User from "../assets/User.png";
 import { message } from 'antd';
 import { useDispatch, useSelector } from 'react-redux';

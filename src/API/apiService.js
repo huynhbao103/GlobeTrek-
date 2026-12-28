@@ -2,7 +2,6 @@ const BASE_URL = import.meta.env.VITE_BASE_URL;
 const TOUR_API_URL = `${BASE_URL}`;
 const AUTH_API_URL = `${BASE_URL}/api/auth`;
 const ORDER_API_URL = `${BASE_URL}/orders/api`;
-const ORDER_API = `${BASE_URL}/orders/`;
 export const FAVORITE_API_URL = `${BASE_URL}/favorite-tours`;
 
 export const fetchTours = async (tourTypeId) => {
@@ -66,9 +65,12 @@ export const fetchTourById = async (id) => {
       ...data,
       availabilities: availabilities.map(item => ({
         _id: item._id,
-        date: new Date(item.date).toLocaleDateString(),
-        rawDate: item.date,
-        availableSeats: item.availableSeats
+        // Giữ ngày ISO: chuỗi theo ngôn ngữ trình duyệt (28/12/2026) không đọc lại được bằng new Date()
+        date: item.date,
+        availableSeats: item.availableSeats,
+        adultPrice: item.adultPrice,
+        childPrice: item.childPrice,
+        isSpecialPrice: item.isSpecialPrice
       }))
     };
   } catch (error) {
@@ -330,28 +332,6 @@ export const removeFavoriteTour = async (userId, tourId) => {
     throw error;
   }
 };
-export const connectWallet = async (authToken) => {
-  try {
-    const response = await fetch(`${ORDER_API}/connect_wallet`, {
-      method: 'GET', // Using GET method
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${authToken}`, // Add the Bearer token here
-      },
-      credentials: 'include', // Include cookies if authentication is needed
-    });
-
-    if (!response.ok) {
-      throw new Error('Không thể kết nối ví');
-    }
-
-    return await response.json(); // Return the response from the server
-  } catch (error) {
-    console.error('Error connecting wallet:', error);
-    throw error;
-  }
-};
-
 export const fetchOrderDetail = async (orderId) => {
   try {
     const user = JSON.parse(localStorage.getItem('userNav')) || {};

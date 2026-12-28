@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -14,48 +14,8 @@ import {
   faFire,
 } from '@fortawesome/free-solid-svg-icons';
 import { useDate } from '../Context/DateContext';
-import { hasTourItinerary, isSpecialDay } from '../API/utils';
+import { getPriceForDate, hasTourItinerary } from '../API/utils';
 import { getAuthToken } from '../API/apiService';
-
-// Hàm tính giá người lớn & trẻ em cho một ngày cụ thể
-export const getPriceForDate = (date, tourData) => {
-  if (!date || !tourData) {
-    const basePrice = tourData?.price || 0;
-    const baseChild = tourData?.childPrice || Math.round(basePrice * 0.7);
-    return { adultPrice: basePrice, childPrice: baseChild, isSpecial: false };
-  }
-
-  const dateStr = new Date(date).toISOString().split('T')[0];
-  const isSpecial = isSpecialDay(new Date(date));
-
-  // 1. Kiểm tra cấu hình giá riêng trong availabilities
-  const avail = (tourData.availabilities || []).find((a) => {
-    if (!a.date) return false;
-    return new Date(a.date).toISOString().split('T')[0] === dateStr;
-  });
-
-  let adultPrice = tourData.price || 0;
-  let childPrice = tourData.childPrice || Math.round(adultPrice * 0.7);
-
-  if (avail && avail.price) {
-    adultPrice = avail.price;
-    childPrice = avail.childPrice || Math.round(adultPrice * 0.7);
-  } else if (tourData.specialPrices && tourData.specialPrices[dateStr]) {
-    adultPrice = tourData.specialPrices[dateStr];
-    childPrice = Math.round(adultPrice * 0.7);
-  } else if (isSpecial) {
-    if (tourData.specialAdultPrice) {
-      adultPrice = tourData.specialAdultPrice;
-    }
-    if (tourData.specialChildPrice) {
-      childPrice = tourData.specialChildPrice;
-    } else {
-      childPrice = Math.round(adultPrice * 0.7);
-    }
-  }
-
-  return { adultPrice, childPrice, isSpecial };
-};
 
 const TourBookingSidebar = ({ tour, selectedDate, onSelectDate }) => {
   const navigate = useNavigate();

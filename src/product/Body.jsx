@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { useLocation, Link } from 'react-router-dom';
 import Header from '../header1/Header';
 import Footer from '../footer/Footer';
@@ -46,7 +46,6 @@ const ProductBody = () => {
   const [itemsPerPage, setItemsPerPage] = useState(9);
 
   const searchDebounceRef = useRef(null);
-  const isInitialMount = useRef(true);
 
   // 1. Tải danh mục Metadata (Loại tour & Điểm đến) 1 lần khi mount
   useEffect(() => {

@@ -1,11 +1,9 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import User from "../assets/User.png";
 import icon1 from '../assets/icon1.png';
 import icon3 from '../assets/icon3.png';
 import icon4 from '../assets/icon4.png';
-import icon5 from '../assets/icon5.png';
-import icon7 from '../assets/icon7.png';
 import icon9 from '../assets/icon9.png';
 import LoadingLogin from '../../src/LoadingLogin';
 
@@ -73,18 +71,6 @@ const UserInfo = () => {
               <li className="px-4 py-2 hover:bg-green-100 cursor-pointer flex items-center">
                 <img src={icon4} alt="Đặt chỗ của tôi" className="w-4 h-4 mr-2" />
                 Đặt chỗ của tôi
-              </li>
-            </Link>
-            <Link to='/Refunds'>
-              <li className="px-4 py-2 hover:bg-green-100 cursor-pointer flex items-center">
-                <img src={icon5} alt="Hoàn tiền" className="w-4 h-4 mr-2" />
-                Hoàn tiền <span className="mr-2 px-2 bg-yellow-200 rounded-full font-bold">New!</span>
-              </li>
-            </Link>
-            <Link to='/SavedPassengers'>
-              <li className="px-4 py-2 hover:bg-green-100 cursor-pointer flex items-center">
-                <img src={icon7} alt="Thông tin hành khách đã lưu" className="w-4 h-4 mr-2" />
-                Thông tin hành khách đã lưu
               </li>
             </Link>
             <li className="px-4 py-2 hover:bg-green-100 cursor-pointer flex items-center">

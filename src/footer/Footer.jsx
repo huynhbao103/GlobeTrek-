@@ -1,4 +1,3 @@
-import React from 'react';
 import { Link } from 'react-router-dom';
 import LogoGlobe from '../assets/LogoGlobe.png';
 
@@ -13,7 +12,6 @@ import FacebookIcon from '../assets/Facebook.png';
 import instagram from '../assets/instagram.png';
 import tiktok from '../assets/tiktok.png';
 import youtube from '../assets/youtube.png';
-import telegram from '../assets/telegram.png';
 
 import appStore from '../assets/app-store2.png';
 import googlePlay from '../assets/google-play2.png';
@@ -167,11 +165,6 @@ const Footer = () => {
                 <li>
                   <Link to="/product-body" className="font-medium hover:text-white text-emerald-100/90 hover:underline">
                     Quy trình Đặt & Thanh toán
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/Refunds" className="font-medium hover:text-white text-emerald-100/90 hover:underline">
-                    Chính sách Hoàn & Hủy tour
                   </Link>
                 </li>
                 <li>

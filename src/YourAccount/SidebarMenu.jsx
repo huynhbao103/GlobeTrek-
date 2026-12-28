@@ -4,10 +4,7 @@ import { Link } from 'react-router-dom';
 import icon1 from '../assets/icon1.png';
 import icon3 from '../assets/icon3.png';
 import icon4 from '../assets/icon4.png';
-import icon5 from '../assets/icon5.png';
-import icon7 from '../assets/icon7.png';
 import icon9 from '../assets/icon9.png';
-import { connectWallet } from '../API/apiService';
 const SidebarMenu = () => {
   const [showLogoutModal, setShowLogoutModal] = useState(false);
   const [activeSection, setActiveSection] = useState('Settings');
@@ -22,32 +19,13 @@ const SidebarMenu = () => {
   };
 
   const confirmLogout = () => {
-    localStorage.removeItem('usernav');
+    localStorage.removeItem('userNav');
     window.location.reload();
   };
 
   const menuItemClass = (section) =>
     `px-4 py-2 mt-2 cursor-pointer flex items-center rounded-lg transition duration-200 hover:bg-green-500 ${activeSection === section ? '' : ''}`;
 
-  const handleConnectWallet = async () => {
-    try {
-      const authToken = user?.accessToken // Retrieve the token
-      if (!authToken) {
-        throw new Error('No authentication token found');
-      }
-  
-      const response = await connectWallet(authToken); // Call your API function
-      if (response.redirectUrl) {
-        // Redirect to the provided URL
-        window.location.href = response.redirectUrl;
-      } else {
-        console.error('No redirect URL found in response');
-      }
-    } catch (error) {
-      console.error('Error connecting wallet:', error);
-    }
-  };
-  
   return (
     <div className="mt-2 w-72 flex-shrink-0 sticky top-[185px] self-start z-20 p-4 bg-white border border-gray-200 rounded-lg shadow-lg">
       <div className="flex items-center mb-4">
@@ -74,32 +52,12 @@ const SidebarMenu = () => {
             Danh sách giao dịch
           </Link>
         </Menu.Item>
-        <Menu.Item key="refunds" className={menuItemClass('refunds')}>
-          <Link to="/Refunds" onClick={() => setActiveSection('refunds')}>
-            <img src={icon5} alt="Hoàn tiền" className="inline-block w-5 h-5 mr-2" />
-            Hoàn tiền <span className="ml-2 px-2 bg-yellow-200 rounded-full font-bold">New!</span>
-          </Link>
-        </Menu.Item>
-        <Menu.Item key="SavedPassengers" className={menuItemClass('SavedPassengers')}>
-          <Link to="/SavedPassengers" onClick={() => setActiveSection('SavedPassengers')}>
-            <img src={icon7} alt="Hành khách đã lưu" className="inline-block w-5 h-5 mr-2" />
-            Hành khách đã lưu
-          </Link>
-        </Menu.Item>
         <Menu.Divider />
         <Menu.Item key="Settings" className={menuItemClass('Settings')}>
           <Link to="/settings" onClick={() => setActiveSection('Settings')}>
             <img src={icon1} alt="Chỉnh sửa hồ sơ" className="inline-block w-5 h-5 mr-2" />
             Tài Khoản
           </Link>
-        </Menu.Item>
-
-        {/* Connect Wallet Button */}
-        <Menu.Item key="connectWallet" className={menuItemClass('ConnectWallet')}>
-          <button onClick={handleConnectWallet} className="flex items-center w-full text-left">
-            <img src={icon3} alt="ConnectWallet" className="inline-block w-5 h-5 mr-2" />
-            Kết nối ví
-          </button>
         </Menu.Item>
 
         <Menu.Item key="logout">

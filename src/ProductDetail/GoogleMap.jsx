@@ -1,10 +1,8 @@
-import React from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faMapLocationDot,
   faLocationDot,
   faPhoneVolume,
-  faEnvelope,
 } from "@fortawesome/free-solid-svg-icons";
 
 function GoogleMap({ tour }) {

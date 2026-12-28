@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import Skeleton from 'react-loading-skeleton';
 import 'react-loading-skeleton/dist/skeleton.css';
@@ -8,12 +8,8 @@ import {
   faCalendarCheck,
   faUser,
   faChild,
-  faBaby,
-  faShieldHeart,
-  faRotateLeft,
   faReceipt,
   faChevronRight,
-  faCircleCheck,
   faLocationDot,
   faClock,
   faHeadset,
@@ -23,7 +19,7 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import { message } from 'antd';
 import { fetchTourById, quotePromotion, getAuthToken } from '../API/apiService';
-import { hasTourItinerary, isSpecialDay } from '../API/utils';
+import { getPriceForDate, hasTourItinerary } from '../API/utils';
 import { useDate } from '../Context/DateContext';
 import VoucherSection from './VoucherSection';
 
@@ -83,27 +79,10 @@ const TourBooking = () => {
   }, [id]);
 
   // 3. Tính toán đơn giá theo ngày khởi hành đã chọn
-  const { adultPrice, childPrice, isSpecial } = useMemo(() => {
-    if (!tour || !tour.price) {
-      return { adultPrice: 0, childPrice: 0, isSpecial: false };
-    }
-
-    const isSpec = selectedDate ? isSpecialDay(selectedDate) : false;
-
-    // Giá người lớn
-    let aPrice = tour.price;
-    if (isSpec && tour.specialAdultPrice) {
-      aPrice = tour.specialAdultPrice;
-    }
-
-    // Giá trẻ em
-    let cPrice = tour.childPrice || Math.round(aPrice * 0.7);
-    if (isSpec && tour.specialChildPrice) {
-      cPrice = tour.specialChildPrice;
-    }
-
-    return { adultPrice: aPrice, childPrice: cPrice, isSpecial: isSpec };
-  }, [tour, selectedDate]);
+  const { adultPrice, childPrice } = useMemo(
+    () => getPriceForDate(selectedDate, tour),
+    [tour, selectedDate]
+  );
 
   // 4. Tổng tiền gốc (chưa trừ voucher nếu tính tại FE)
   const totalPrice = useMemo(() => {
