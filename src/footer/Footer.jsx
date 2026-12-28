@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import LogoGlobe from '../assets/LogoGlobe.png';
+import Logo from '../assets/logo-on-dark.png';
 
 import iata from '../assets/iata.png';
 import bsi from '../assets/bsi.png';
@@ -25,8 +25,8 @@ const Footer = () => {
         <div className="flex flex-col lg:flex-row justify-between items-start my-8 gap-8">
           {/* Cột 1: Logo & Chứng nhận */}
           <div className="flex flex-col max-w-sm">
-            <Link to="/">
-              <img src={LogoGlobe} alt="GlobeTrek Logo" className="h-16 w-auto mb-4 object-contain" />
+            <Link to="/" className="inline-block self-start mb-4">
+              <img src={Logo} alt="Tân Sơn Nhất Travel" className="h-20 w-auto object-contain" />
             </Link>
             <p className="text-xs text-emerald-100/80 mb-4 leading-relaxed">
               GlobeTrek - Nền tảng đặt tour du lịch trực tuyến hàng đầu, mang đến những hành trình khám phá trọn gói, an toàn và đáng nhớ nhất.
