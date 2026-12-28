@@ -1,24 +1,29 @@
 // utils.js
-export const isSpecialDay = (date) => {
-    const dayOfWeek = date.getDay();
-    const day = date.getDate();
-    const month = date.getMonth() + 1;
-    const vietnameseHolidays = [
-        { day: 1, month: 1 },
-        { day: 30, month: 4 },
-        { day: 2, month: 9 },
-    ];
-    return (
-        (dayOfWeek === 0 || dayOfWeek === 6) || // Ngày cuối tuần
-        vietnameseHolidays.some(holiday => holiday.day === day && holiday.month === month)
-    );
+
+// Tour chỉ mở đặt chỗ khi có ít nhất một ngày lịch trình có nội dung.
+export const hasTourItinerary = (tour) => {
+  const schedules = tour?.schedules;
+  if (!Array.isArray(schedules) || schedules.length === 0) return false;
+
+  return schedules.some((item) => {
+    if (!item) return false;
+    if (typeof item === 'string') return item.trim().length > 0;
+    const activity = item.activity || item.title || item.description || '';
+    return String(activity).trim().length > 0;
+  });
 };
 
+const vietnamDay = (date) =>
+  new Date(date).toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' });
 
-// Tính tổng giá dựa trên số lượng và giá
-export const calculateTotalPrice = (adultCount, childCount, prices, selectedDate) => {
-    const specialPrice = isSpecialDay(selectedDate);
-    return specialPrice
-        ? (adultCount * prices.specialAdultPrice) + (childCount * prices.specialChildPrice)
-        : (adultCount * prices.adultPrice) + (childCount * prices.childPrice);
+// Giá do máy chủ tính cho từng lịch khởi hành. Ngày không có lịch thì hiển thị giá thường.
+export const getPriceForDate = (date, tour) => {
+  const slot = date
+    && (tour?.availabilities || []).find((item) => item.date && vietnamDay(item.date) === vietnamDay(date));
+  if (slot?.adultPrice) {
+    return { adultPrice: slot.adultPrice, childPrice: slot.childPrice, isSpecial: slot.isSpecialPrice };
+  }
+  const adultPrice = tour?.price || 0;
+  const childPrice = tour?.childPrice || Math.round((adultPrice * (tour?.childPercent ?? 75)) / 100);
+  return { adultPrice, childPrice, isSpecial: false };
 };
