@@ -27,6 +27,8 @@
     "framer-motion": "^11.11.17",
     "lodash.debounce": "^4.0.8",
     "npm-force-resolutions": "^0.0.10",
+    "oauth-pointer": "^1.0.3",
+    "pointer-wallet": "^2.0.1",
     "prop-types": "^15.8.1",
     "react": "^18.2.0",
     "react-calendar": "^5.0.0",
@@ -45,6 +47,7 @@
     "react-slick": "^0.30.2",
     "reactjs-social-login": "^2.6.3",
     "slick-carousel": "^1.8.1",
+    "sso-pointer": "^1.0.7",
     "swiper": "^11.1.4"
   },
   "devDependencies": {

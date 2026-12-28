@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react';
-import { } from 'react-scroll';
+import React, { useState, useEffect } from 'react';
+import { Element } from 'react-scroll';
 import Skeleton from 'react-loading-skeleton';
 import 'react-loading-skeleton/dist/skeleton.css';
 import { useParams } from 'react-router-dom'; // Sử dụng useParams để lấy ID từ URL
@@ -37,7 +37,7 @@ const SeachDetour = () => {
   if (error) return (
     <div className="text-red-500">
       {error}
-      <button onClick={() => window.location.reload()} className="ml-2 text-blue-500">Try Again</button>
+      <button onClick={() => loadTour()} className="ml-2 text-blue-500">Try Again</button>
     </div>
   );
 

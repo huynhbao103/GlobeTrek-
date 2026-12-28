@@ -2,6 +2,7 @@ const BASE_URL = import.meta.env.VITE_BASE_URL;
 const TOUR_API_URL = `${BASE_URL}`;
 const AUTH_API_URL = `${BASE_URL}/api/auth`;
 const ORDER_API_URL = `${BASE_URL}/orders/api`;
+const ORDER_API = `${BASE_URL}/orders/`;
 export const FAVORITE_API_URL = `${BASE_URL}/favorite-tours`;
 
 export const fetchTours = async (tourTypeId) => {
@@ -14,16 +15,13 @@ export const fetchTours = async (tourTypeId) => {
 
     // Lọc theo tourTypeId nếu có và xử lý availabilities
     const tours = tourTypeId
-      ? data.filter(tour => {
-          const id = tour.tourType?._id || tour.tourType;
-          return id === tourTypeId;
-        })
+      ? data.filter(tour => tour.tourType._id === tourTypeId)
       : data;
 
     return tours.map(tour => ({
       ...tour,
       availabilities: (tour.availabilities || []).map(item => ({
-        date: item.date ? new Date(item.date).toLocaleDateString() : '',
+        date: new Date(item.date).toLocaleDateString(),
         availableSeats: item.availableSeats
       }))
     }));
@@ -35,21 +33,6 @@ export const fetchTours = async (tourTypeId) => {
 
 
 
-export const getAuthToken = () => {
-  try {
-    const user = JSON.parse(localStorage.getItem('userNav')) || {};
-    return (
-      user.accessToken ||
-      user?.token?.accessToken ||
-      user?.token ||
-      user?.accesstoken ||
-      null
-    );
-  } catch (e) {
-    return null;
-  }
-};
-
 export const fetchTourById = async (id) => {
   try {
     const response = await fetch(`${TOUR_API_URL}/tours/api/${id}`);
@@ -59,71 +42,19 @@ export const fetchTourById = async (id) => {
 
     const data = await response.json();
 
-    // Kiểm tra và lấy availability từ dữ liệu trả về, giữ lại _id và date gốc
+    // Kiểm tra và lấy availability từ dữ liệu trả về
     const availabilities = data.availabilities || [];
     return {
       ...data,
       availabilities: availabilities.map(item => ({
-        _id: item._id,
-        // Giữ ngày ISO: chuỗi theo ngôn ngữ trình duyệt (28/12/2026) không đọc lại được bằng new Date()
-        date: item.date,
-        availableSeats: item.availableSeats,
-        adultPrice: item.adultPrice,
-        childPrice: item.childPrice,
-        isSpecialPrice: item.isSpecialPrice
+        date: new Date(item.date).toLocaleDateString(), // Định dạng lại ngày
+        availableSeats: item.availableSeats
       }))
     };
   } catch (error) {
     console.error('Error fetching tour by ID:', error);
     throw error;
   }
-};
-
-export const quotePromotion = async ({
-  tourId,
-  departureId,
-  bookingDate,
-  adultCount,
-  childCount,
-  adultPrice,
-  childPrice,
-  code,
-  token,
-}) => {
-  const currentToken = token || getAuthToken();
-  if (!currentToken) {
-    throw new Error('Vui lòng đăng nhập để áp dụng ưu đãi.');
-  }
-
-  const payload = {
-    tourId,
-    adultCount: Math.max(0, Number(adultCount) || 0),
-    childCount: Math.max(0, Number(childCount) || 0),
-    ...(departureId ? { departureId } : {}),
-    ...(bookingDate ? { bookingDate } : {}),
-    ...(adultPrice !== undefined && adultPrice !== null ? { adultPrice: Number(adultPrice) } : {}),
-    ...(childPrice !== undefined && childPrice !== null ? { childPrice: Number(childPrice) } : {}),
-    ...(code ? { code: String(code).trim().toUpperCase() } : {}),
-  };
-
-  const response = await fetch(`${BASE_URL}/api/promotions/quote`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'Authorization': `Bearer ${currentToken}`,
-    },
-    body: JSON.stringify(payload),
-  });
-
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) {
-    const error = new Error(data.message || 'Mã ưu đãi không hợp lệ');
-    error.status = response.status;
-    error.data = data;
-    throw error;
-  }
-
-  return data;
 };
 
 
@@ -133,72 +64,20 @@ export const fetchTourTypes = async () => {
     if (!response.ok) {
       throw new Error('Không thể lấy danh sách loại tour');
     }
-    const data = await response.json();
-    return data.tourTypes || (Array.isArray(data) ? data : []);
+    return await response.json();
   } catch (error) {
     console.error('Error fetching tour types:', error);
     throw error;
   }
 };
 
-export const fetchDestinations = async (params = {}) => {
+export const searchTours = async (query) => {
   try {
-    const query = new URLSearchParams(params).toString();
-    const url = query ? `${TOUR_API_URL}/destinations/api?${query}` : `${TOUR_API_URL}/destinations/api`;
-    const response = await fetch(url);
-    if (!response.ok) {
-      throw new Error('Không thể lấy danh sách điểm đến');
-    }
-    const data = await response.json();
-    return Array.isArray(data) ? data : (data.destinations || []);
-  } catch (error) {
-    console.error('Lỗi khi lấy danh sách điểm đến:', error);
-    throw error;
-  }
-};
-
-export const searchTours = async (params = {}) => {
-  try {
-    // Hỗ trợ cả trường hợp truyền query string đơn thuần hoặc object params
-    const queryParams = new URLSearchParams();
-
-    if (typeof params === 'string') {
-      if (params.trim()) queryParams.append('query', params.trim());
-    } else if (typeof params === 'object' && params !== null) {
-      Object.entries(params).forEach(([key, value]) => {
-        if (value !== undefined && value !== null && value !== '' && value !== 'all') {
-          queryParams.append(key, value);
-        }
-      });
-    }
-
-    const queryString = queryParams.toString();
-    const url = `${BASE_URL}/tours/search${queryString ? `?${queryString}` : ''}`;
-
-    const response = await fetch(url);
+    const response = await fetch(`${TOUR_API_URL}/search?query=${query}`);
     if (!response.ok) {
       throw new Error('Không thể tìm kiếm tour');
     }
-    const data = await response.json();
-
-    // Chuẩn hóa kết quả trả về
-    if (Array.isArray(data)) {
-      return {
-        data: data,
-        total: data.length,
-        totalPages: 1,
-        page: 1,
-        limit: data.length,
-      };
-    }
-
-    return {
-      data: data.data || [],
-      total: data.total || 0,
-      totalPages: data.totalPages || 1,
-      page: data.page || 1,
-      limit: data.limit || 10,
-    };
+    return await response.json();
   } catch (error) {
     console.error('Error searching tours:', error);
     throw error;
@@ -332,30 +211,24 @@ export const removeFavoriteTour = async (userId, tourId) => {
     throw error;
   }
 };
-export const fetchOrderDetail = async (orderId) => {
+export const connectWallet = async (authToken) => {
   try {
-    const user = JSON.parse(localStorage.getItem('userNav')) || {};
-    const token =
-      user.accessToken ||
-      user?.token?.accessToken ||
-      user?.token ||
-      user?.accesstoken;
-
-    const response = await fetch(`${BASE_URL}/orders/api/detail/${orderId}`, {
+    const response = await fetch(`${ORDER_API}/connect_wallet`, {
+      method: 'GET', // Using GET method
       headers: {
         'Content-Type': 'application/json',
-        ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
+        'Authorization': `Bearer ${authToken}`, // Add the Bearer token here
       },
+      credentials: 'include', // Include cookies if authentication is needed
     });
 
     if (!response.ok) {
-      const errorData = await response.json().catch(() => ({}));
-      throw new Error(errorData.message || 'Không thể lấy thông tin chi tiết vé');
+      throw new Error('Không thể kết nối ví');
     }
 
-    return await response.json();
+    return await response.json(); // Return the response from the server
   } catch (error) {
-    console.error('Error fetching order detail:', error);
+    console.error('Error connecting wallet:', error);
     throw error;
   }
 };

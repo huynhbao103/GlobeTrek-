@@ -1,9 +1,11 @@
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import User from "../assets/User.png";
 import icon1 from '../assets/icon1.png';
 import icon3 from '../assets/icon3.png';
 import icon4 from '../assets/icon4.png';
+import icon5 from '../assets/icon5.png';
+import icon7 from '../assets/icon7.png';
 import icon9 from '../assets/icon9.png';
 import LoadingLogin from '../../src/LoadingLogin';
 
@@ -73,6 +75,18 @@ const UserInfo = () => {
                 Đặt chỗ của tôi
               </li>
             </Link>
+            <Link to='/Refunds'>
+              <li className="px-4 py-2 hover:bg-green-100 cursor-pointer flex items-center">
+                <img src={icon5} alt="Hoàn tiền" className="w-4 h-4 mr-2" />
+                Hoàn tiền <span className="mr-2 px-2 bg-yellow-200 rounded-full font-bold">New!</span>
+              </li>
+            </Link>
+            <Link to='/SavedPassengers'>
+              <li className="px-4 py-2 hover:bg-green-100 cursor-pointer flex items-center">
+                <img src={icon7} alt="Thông tin hành khách đã lưu" className="w-4 h-4 mr-2" />
+                Thông tin hành khách đã lưu
+              </li>
+            </Link>
             <li className="px-4 py-2 hover:bg-green-100 cursor-pointer flex items-center">
               <button
                 className="flex items-center py-2 hover:bg-green-100 cursor-pointer"
@@ -95,7 +109,7 @@ const UserInfo = () => {
             <div className="bg-white p-6 rounded-lg shadow-lg w-full max-w-md z-10 relative transition-transform transform">
               <h2 className="text-2xl font-bold mb-3">Đang đăng xuất</h2>
               <p className="mb-4">
-                Ôi không! Bạn sẽ bỏ lỡ rất nhiều quyền lợi khi đăng nhập: Ưu đãi độc quyền GlobeTrek, Lưu hành trình yêu thích, và những tiện ích chỉ dành riêng cho thành viên. Bạn có chắc vẫn muốn đăng xuất?
+                Ôi không! Bạn sẽ bỏ lỡ rất nhiều điều khi đăng nhập: Điểm thưởng Traveloka, Passenger Quick Pick, Thông báo giá vé, và những quyền lợi khác chỉ dành cho thành viên. Bạn có chắc vẫn muốn đăng xuất?
               </p>
               <div className="flex justify-end">
                 <button
