@@ -3,7 +3,7 @@ import { useState, useEffect } from "react";
 
 import { Link } from "react-router-dom";
 
-import Logo from "../assets/logo.png";
+import Logo from "../assets/Logo1.png";
 
 import UserInfo from "./UserInfo";
 import Login from "./Login";
@@ -26,12 +26,12 @@ const Header = () => {
   return (
     <header className="fixed top-0 z-50 w-full  shadow-md  items-center  p-2 bg-white">
       {/* Logo/Image */}
-      <div className=" w-[80%] mx-auto flex items-center justify-between gap-3">
+      <div className=" w-[80%] mx-auto flex items-center justify-between ">
         {/* Login/Register */}
 
         <Link to='/'>
           <div className="flex">
-            <img src={Logo} alt="Tân Sơn Nhất Travel" className="h-[100px] w-[130px] object-contain" />
+            <img src={Logo} alt="Logo" className=" w-[100px]" />
           </div>
         </Link>
         <div className="text-center">{user ? <UserInfo /> : <Login />}</div>
