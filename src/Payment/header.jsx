@@ -1,4 +1,4 @@
-import Logo from '../assets/logo.png'
+import logo1 from '../assets/Logo1.png'
 import { Link } from 'react-router-dom';
 
 function Header() {
@@ -6,7 +6,7 @@ function Header() {
     <div className=" top-0 z-50 w-full bg-white  flex  shadow-md">
       <div className=' w-[20%] '>
         <Link to='/'>
-          <img className='h-28 w-56 py-2 px-2 ml-auto object-contain' src={Logo} alt="Tân Sơn Nhất Travel" />
+          <img className='h-28 w-40 py-2 px-2 ml-auto' src={logo1} alt="Logo" />
         </Link>
       </div>
     </div>
