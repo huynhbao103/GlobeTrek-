@@ -1,4 +1,4 @@
-import { useState } from "react";
+import React, { useState } from "react";
 import Skeleton from 'react-loading-skeleton';
 import 'react-loading-skeleton/dist/skeleton.css';
 import Modal from "./Modal.jsx";

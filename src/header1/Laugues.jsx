@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import React, { useState } from 'react';
 import VN from '../assets/VN.svg';
 import EN from '../assets/EN.svg';
 

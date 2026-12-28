@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import Logo from '../assets/Logo1.png';
+import Traveloka from '../assets/Logo1.png';
 import Laugues from './Laugues';
 import Suppor from './Suppor';
 import Login from './Login';
@@ -19,11 +19,14 @@ function Laptop() {
     if (storedUser) {
       try {
         const userData = JSON.parse(storedUser);
+        console.log('Parsed User Data from userNav:', userData);
         setUser(userData);
         setToken(userData.token);
       } catch (error) {
         console.error('Error parsing user data from localStorage:', error);
       }
+    } else {
+      console.log('No userNav data found in localStorage');
     }
   }, []);
 
@@ -35,7 +38,7 @@ function Laptop() {
             {/* Logo */}
             <div className="flex items-center">
               <a href='/'>
-                <img src={Logo} alt="GlobeTrek" className='h-28 w-40 py-2 px-2' />
+                <img src={Traveloka} alt="Traveloka" className='h-28 w-40 py-2 px-2' />
               </a>
             </div>
 
@@ -55,37 +58,13 @@ function Laptop() {
               {/* <Register/> */}
             </div>
           </div>
-          <div className="flex items-center space-x-1 mt-1 pb-1.5 border-t border-slate-100 pt-1 text-sm">
-            <Link
-              to="/product-body"
-              className="cursor-pointer hover:bg-emerald-50 text-slate-700 hover:text-[#4CA771] font-bold py-1.5 px-3 rounded-lg transition-colors"
-            >
-              Tất cả Tour
-            </Link>
-            <Link
-              to="/product-body?scope=domestic"
-              className="cursor-pointer hover:bg-emerald-50 text-slate-700 hover:text-[#4CA771] font-bold py-1.5 px-3 rounded-lg transition-colors"
-            >
-              Tour Trong Nước
-            </Link>
-            <Link
-              to="/product-body?scope=international"
-              className="cursor-pointer hover:bg-emerald-50 text-slate-700 hover:text-[#4CA771] font-bold py-1.5 px-3 rounded-lg transition-colors"
-            >
-              Tour Quốc Tế
-            </Link>
-            <Link
-              to="/product-body"
-              className="cursor-pointer hover:bg-emerald-50 text-slate-700 hover:text-[#4CA771] font-bold py-1.5 px-3 rounded-lg transition-colors"
-            >
-              Tour Bán Chạy
-            </Link>
-            <Link
-              to="/product-body"
-              className="cursor-pointer hover:bg-emerald-50 text-slate-700 hover:text-[#4CA771] font-bold py-1.5 px-3 rounded-lg transition-colors"
-            >
-              Ưu Đãi Hot
-            </Link>
+          <div className="flex space-x-4 mt-2">
+            <a className="cursor-pointer hover:bg-slate-100 text-slate-500 font-bold py-2 px-2 rounded">Khách sạn</a>
+            <a className="cursor-pointer hover:bg-slate-100 text-slate-500 font-bold py-2 px-2 rounded">Vé máy bay</a>
+            <a className="cursor-pointer hover:bg-slate-100 text-slate-500 font-bold py-2 px-2 rounded">Vé xe khách</a>
+            <a className="cursor-pointer hover:bg-slate-100 text-slate-500 font-bold py-2 px-2 rounded">Đưa đón sân bay</a>
+            <a className="cursor-pointer hover:bg-slate-100 text-slate-500 font-bold py-2 px-2 rounded">Cho thuê xe</a>
+            <a className="cursor-pointer hover:bg-slate-100 text-slate-500 font-bold py-2 px-2 rounded">Hoạt động & Vui chơi</a>
             <More />
           </div>
         </div>
