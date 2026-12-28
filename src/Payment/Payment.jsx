@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useRef } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useNavigate, useParams, Link } from 'react-router-dom';
 import { message } from 'antd';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -35,8 +35,6 @@ function Payment() {
 
   const [timeRemaining, setTimeRemaining] = useState(600);
   const [loading, setLoading] = useState(false);
-  const submittingRef = useRef(false);
-  const confirmedTokenRef = useRef(null);
   const [tour, setTour] = useState(null);
   const [tourLoading, setTourLoading] = useState(true);
 
@@ -114,17 +112,6 @@ function Payment() {
     return `${minutes}:${secs < 10 ? '0' : ''}${secs}`;
   };
 
-  // Bấm nút Back từ PayPal: trình duyệt khôi phục trang cũ, phải mở lại nút thanh toán
-  useEffect(() => {
-    const unlock = (event) => {
-      if (!event.persisted) return;
-      submittingRef.current = false;
-      setLoading(false);
-    };
-    window.addEventListener('pageshow', unlock);
-    return () => window.removeEventListener('pageshow', unlock);
-  }, []);
-
   // 4. Xử lý PayPal Callback từ URL parameters
   useEffect(() => {
     const urlParams = new URLSearchParams(window.location.search);
@@ -132,71 +119,51 @@ function Payment() {
     const payerId = urlParams.get('PayerID');
     const paypalToken = urlParams.get('token');
 
-    // Mã đơn nằm trong URL để hai tab thanh toán hai tour không lẫn đơn của nhau
-    const pendingOrder = JSON.parse(localStorage.getItem('pendingPayPalOrder') || 'null');
-    const orderId = urlParams.get('orderId') || pendingOrder?.orderId;
+    const pendingOrder = localStorage.getItem('pendingPayPalOrder');
 
-    if (paypalToken && !payerId) {
-      message.info('Bạn chưa thanh toán. Đơn vẫn được giữ chỗ, bấm thanh toán để tiếp tục.');
-      navigate(`/Payment/${id}`, { replace: true });
-      return;
-    }
-
-    if (paypalToken && orderId && confirmedTokenRef.current !== paypalToken) {
-      confirmedTokenRef.current = paypalToken;
+    if (paypalToken && pendingOrder) {
+      const orderDetails = JSON.parse(pendingOrder);
 
       const confirmPayPalPayment = async () => {
         try {
           setLoading(true);
-          let response;
-          let data;
-          let confirming = true;
-          // Đơn đang được xác nhận, hoặc mất phản hồi khi tiền có thể đã thu: hỏi lại thay vì báo thất bại
-          for (let attempt = 0; confirming && attempt < 10; attempt += 1) {
-            if (attempt > 0) await new Promise((resolve) => setTimeout(resolve, 2000));
-            response = await fetch(`${VITE_BASE_URL}/orders/api/paypal/capture-payment`, {
-              method: 'POST',
-              headers: {
-                'Content-Type': 'application/json',
-                ...(token ? { Authorization: `Bearer ${token}` } : {}),
-              },
-              body: JSON.stringify({
-                orderID: orderId,
-                paypalOrderId: paypalToken,
-                paymentId: paymentId,
-                payerId: payerId,
-              }),
-            }).catch(() => null);
-            if (!response || response.status >= 500) continue;
+          const response = await fetch(`${VITE_BASE_URL}/orders/api/paypal/capture-payment`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              ...(token ? { Authorization: `Bearer ${token}` } : {}),
+            },
+            body: JSON.stringify({
+              orderID: orderDetails.orderId,
+              paypalOrderId: paypalToken,
+              paymentId: paymentId,
+              payerId: payerId,
+            }),
+          });
 
-            const contentType = response.headers.get('content-type') || '';
-            if (response.redirected || !contentType.includes('application/json')) {
-              throw new Error('Phiên xác nhận thanh toán phản hồi không hợp lệ hoặc đã hết hạn.');
-            }
-
-            data = await response.json();
-            confirming = data.code === 'PAYMENT_PROCESSING';
+          const contentType = response.headers.get('content-type') || '';
+          if (response.redirected || !contentType.includes('application/json')) {
+            throw new Error('Phiên xác nhận thanh toán phản hồi không hợp lệ hoặc đã hết hạn.');
           }
 
-          if (confirming) {
-            message.info('Thanh toán đang được xác nhận. Vui lòng xem lại đơn sau ít phút, không cần thanh toán lại.');
-            navigate('/setplace');
-          } else if (response.ok && data.success) {
+          const data = await response.json();
+
+          if (response.ok && data.success) {
             message.success('Thanh toán qua PayPal thành công!');
             localStorage.removeItem('pendingPayPalOrder');
             localStorage.removeItem('bookingData');
             if (token || user?._id || user?.userId) {
               navigate('/setplace');
             } else {
-              navigate(`/order-detail/${orderId}`);
+              navigate(`/order-detail/${orderDetails.orderId}`);
             }
           } else {
             throw new Error(data.message || 'Xác nhận thanh toán thất bại');
           }
         } catch (error) {
           console.error('PayPal Confirmation Error:', error);
-          message.error(error.message || 'Xác nhận thanh toán thất bại. Vui lòng liên hệ hỗ trợ.');
-          navigate(`/Payment/${id}`, { replace: true });
+          message.error('Xác nhận thanh toán thất bại. Vui lòng liên hệ hỗ trợ.');
+          navigate(`/Payment/${id}`);
         } finally {
           setLoading(false);
         }
@@ -218,8 +185,8 @@ function Payment() {
         body: JSON.stringify({
           orderID: orderData.orderId,
           amount: orderData.totalPrice,
-          returnUrl: `${VITE_REDIRECT_URL}/Payment/${id}?orderId=${orderData.orderId}`,
-          cancelUrl: `${VITE_REDIRECT_URL}/Payment/${id}?orderId=${orderData.orderId}`,
+          returnUrl: `${VITE_REDIRECT_URL}/Payment/${id}`,
+          cancelUrl: `${VITE_REDIRECT_URL}/Payment/${id}`,
           customerInfo: orderData.customerInfo,
           orderDetails: {
             tourId: orderData.tour,
@@ -259,8 +226,6 @@ function Payment() {
     } catch (error) {
       console.error('PayPal Payment Error:', error);
       message.error(error.message || 'Lỗi trong quá trình kết nối PayPal. Vui lòng thử lại.');
-      submittingRef.current = false;
-      setLoading(false);
     }
   };
 
@@ -445,10 +410,6 @@ function Payment() {
       ...(finalCode ? { code: finalCode } : {}),
     };
 
-    // Chặn cú bấm thứ hai trước khi nút kịp chuyển sang trạng thái khóa
-    if (submittingRef.current) return;
-    submittingRef.current = true;
-
     try {
       setLoading(true);
 
@@ -495,7 +456,6 @@ function Payment() {
     } catch (error) {
       console.error('Create Order Error:', error);
       message.error(error.message || 'Lỗi kết nối máy chủ. Vui lòng thử lại sau.');
-      submittingRef.current = false;
       setLoading(false);
     }
   };
